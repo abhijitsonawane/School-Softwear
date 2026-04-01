@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Management System</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">🏫</div>
+      <h1>School Management System</h1>
+      <p>शाळा व्यवस्थापन प्रणाली</p>
+    </div>
+    <div class="login-form">
+      <label>Admin Password / पासवर्ड</label>
+      <input type="password" id="loginPassword" placeholder="Enter password" class="login-input">
+      <div id="loginError" class="error-msg" style="display:none">❌ Invalid password. Default: admin123</div>
+      <button class="btn-primary full-width" onclick="doLogin()">🔐 Login / लॉगिन</button>
+    </div>
+    <p class="login-hint">Default password: <strong>admin123</strong></p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img id="sidebarLogo" src="" alt="" style="display:none; width:50px; height:50px; border-radius:8px; object-fit:cover;">
+      <div class="sidebar-school-name" id="sidebarSchoolName">School Name</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showModule('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a class="nav-item" onclick="showModule('admission')" id="nav-admission">
+        <span class="nav-icon">📝</span><span>Admission Form</span>
+      </a>
+      <a class="nav-item" onclick="showModule('lc')" id="nav-lc">
+        <span class="nav-icon">📜</span><span>LC Generator</span>
+      </a>
+      <a class="nav-item" onclick="showModule('result')" id="nav-result">
+        <span class="nav-icon">📈</span><span>Result</span>
+      </a>
+      <a class="nav-item" onclick="showModule('idcard')" id="nav-idcard">
+        <span class="nav-icon">🪪</span><span>ID Card</span>
+      </a>
+      <a class="nav-item" onclick="showModule('bonafide')" id="nav-bonafide">
+        <span class="nav-icon">🎓</span><span>Bonafide Cert.</span>
+      </a>
+      <a class="nav-item" onclick="showModule('letter')" id="nav-letter">
+        <span class="nav-icon">✉️</span><span>Letter / Application</span>
+      </a>
+      <a class="nav-item" onclick="showModule('backup')" id="nav-backup">
+        <span class="nav-icon">💾</span><span>Backup & Restore</span>
+      </a>
+      <a class="nav-item" onclick="showModule('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span><span>Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-right">
+      <span id="topbarDate"></span>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <main class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="module-dashboard" class="module active">
+      <div class="page-header">
+        <h2>📊 Dashboard</h2>
+        <p id="schoolNameDisplay">Welcome to School Management System</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👩‍🎓</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statStudents">0</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">📜</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statLC">0</div>
+            <div class="stat-label">LC Generated</div>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statResults">0</div>
+            <div class="stat-label">Results Saved</div>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">✉️</div>
+          <div class="stat-info">
+            <div class="stat-num" id="statLetters">0</div>
+            <div class="stat-label">Letters Generated</div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <h3>Quick Actions / त्वरित क्रिया</h3>
+        <div class="action-grid">
+          <button class="action-btn" onclick="showModule('admission')">➕ New Admission</button>
+          <button class="action-btn" onclick="showModule('lc')">📜 Generate LC</button>
+          <button class="action-btn" onclick="showModule('result')">📊 Add Result</button>
+          <button class="action-btn" onclick="showModule('idcard')">🪪 Print ID Card</button>
+          <button class="action-btn" onclick="showModule('bonafide')">🎓 Bonafide Cert.</button>
+          <button class="action-btn" onclick="showModule('letter')">✉️ Write Letter</button>
+          <button class="action-btn" onclick="showModule('backup')">💾 Backup Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADMISSION FORM ===== -->
+    <div id="module-admission" class="module">
+      <div class="page-header">
+        <h2>📝 Admission Form / प्रवेश अर्ज</h2>
+        <div class="header-actions">
+          <button class="btn-secondary" onclick="showStudentList()">👥 View All Students</button>
+          <button class="btn-primary" onclick="showAdmissionForm()">➕ New Admission</button>
+        </div>
+      </div>
+
+      <!-- Student List -->
+      <div id="studentListView">
+        <div class="search-bar">
+          <input type="text" id="searchStudent" placeholder="🔍 Search by Name / Mobile / Aadhar..." oninput="filterStudents()">
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="studentTable">
+            <thead>
+              <tr>
+                <th>GR No</th><th>Student Name</th><th>Class</th><th>Father Name</th><th>Mobile</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admission Form -->
+      <div id="admissionFormView" style="display:none">
+        <div class="form-card">
+          <div class="form-section-title">📌 Student Information / विद्यार्थी माहिती</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Student Name (विद्यार्थी नाव) <span class="req">*</span></label>
+              <input type="text" id="f_name" class="form-input" placeholder="Full Name">
+              <span class="field-error" id="err_name"></span>
+            </div>
+            <div class="form-group">
+              <label>Mother Name (आईचे नाव) <span class="req">*</span></label>
+              <input type="text" id="f_mother" class="form-input" placeholder="Mother's Name">
+              <span class="field-error" id="err_mother"></span>
+            </div>
+            <div class="form-group">
+              <label>Father Name (वडिलांचे नाव) <span class="req">*</span></label>
+              <input type="text" id="f_father" class="form-input" placeholder="Father's Name">
+              <span class="field-error" id="err_father"></span>
+            </div>
+            <div class="form-group">
+              <label>Aadhar Number (आधार क्रमांक) <span class="req">*</span></label>
+              <input type="text" id="f_aadhar" class="form-input" placeholder="12-digit Aadhar" maxlength="12" oninput="formatAadhar(this)">
+              <span class="field-error" id="err_aadhar"></span>
+            </div>
+            <div class="form-group">
+              <label>Date of Birth (जन्मतारीख) <span class="req">*</span></label>
+              <input type="date" id="f_dob" class="form-input">
+              <span class="field-error" id="err_dob"></span>
+            </div>
+            <div class="form-group">
+              <label>Gender (लिंग) <span class="req">*</span></label>
+              <select id="f_gender" class="form-input">
+                <option value="">-- Select --</option>
+                <option>Male / पुरुष</option>
+                <option>Female / महिला</option>
+                <option>Other / इतर</option>
+              </select>
+              <span class="field-error" id="err_gender"></span>
+            </div>
+            <div class="form-group">
+              <label>Religion (धर्म)</label>
+              <select id="f_religion" class="form-input">
+                <option value="">-- Select --</option>
+                <option>Hindu / हिंदू</option>
+                <option>Muslim / मुस्लिम</option>
+                <option>Christian / ख्रिश्चन</option>
+                <option>Buddhist / बौद्ध</option>
+                <option>Jain / जैन</option>
+                <option>Sikh / शीख</option>
+                <option>Other / इतर</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Caste (जात)</label>
+              <select id="f_caste" class="form-input">
+                <option value="">-- Select --</option>
+                <option>General / सामान्य</option>
+                <option>OBC / ओबीसी</option>
+                <option>SC / अनुसूचित जाती</option>
+                <option>ST / अनुसूचित जमाती</option>
+                <option>NT / भटक्या जमाती</option>
+                <option>SBC</option>
+                <option>Other / इतर</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sub Caste (पोट जात)</label>
+              <input type="text" id="f_subcaste" class="form-input" placeholder="Sub Caste">
+            </div>
+            <div class="form-group">
+              <label>Nationality (राष्ट्रीयत्व)</label>
+              <input type="text" id="f_nationality" class="form-input" value="Indian / भारतीय">
+            </div>
+            <div class="form-group">
+              <label>Birth Place (जन्मस्थान)</label>
+              <input type="text" id="f_birthplace" class="form-input" placeholder="Birth Place">
+            </div>
+            <div class="form-group">
+              <label>Blood Group (रक्तगट)</label>
+              <select id="f_blood" class="form-input">
+                <option value="">-- Select --</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">📚 Academic Details / शैक्षणिक तपशील</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Applying for Class (प्रवेश इयत्ता) <span class="req">*</span></label>
+              <select id="f_class" class="form-input">
+                <option value="">-- Select Class --</option>
+                <option>Nursery</option><option>LKG</option><option>UKG</option>
+                <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+                <option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+                <option>9th</option><option>10th</option>
+              </select>
+              <span class="field-error" id="err_class"></span>
+            </div>
+            <div class="form-group">
+              <label>Previous Class (मागील इयत्ता)</label>
+              <select id="f_prevclass" class="form-input">
+                <option value="">-- Select --</option>
+                <option>Nursery</option><option>LKG</option><option>UKG</option>
+                <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+                <option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+                <option>9th</option><option>10th</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Previous School (मागील शाळा)</label>
+              <input type="text" id="f_prevschool" class="form-input" placeholder="Previous School Name">
+            </div>
+            <div class="form-group">
+              <label>PEN Number</label>
+              <input type="text" id="f_pen" class="form-input" placeholder="PEN Number">
+            </div>
+            <div class="form-group">
+              <label>Date of Admission (प्रवेश दिनांक)</label>
+              <input type="date" id="f_admdate" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-section-title">📞 Contact Details / संपर्क तपशील</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Mobile Number (मोबाइल) <span class="req">*</span></label>
+              <input type="text" id="f_mobile" class="form-input" placeholder="10-digit mobile" maxlength="10">
+              <span class="field-error" id="err_mobile"></span>
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact (आणीबाणी संपर्क)</label>
+              <input type="text" id="f_emergency" class="form-input" placeholder="Emergency Contact No.">
+            </div>
+            <div class="form-group full-width">
+              <label>Address (पत्ता)</label>
+              <textarea id="f_address" class="form-input" rows="3" placeholder="Full Address"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section-title">📸 Photo & Documents / फोटो आणि कागदपत्रे</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Student Photo (फोटो) - JPG/PNG, 100KB-500KB</label>
+              <input type="file" id="f_photo" class="form-input" accept="image/jpeg,image/png" onchange="previewPhoto(this,'photoPreview')">
+              <span class="field-error" id="err_photo"></span>
+              <div id="photoPreview" class="photo-preview"></div>
+            </div>
+            <div class="form-group">
+              <label>Aadhar Front (आधार पुढे) - JPG/PNG/PDF</label>
+              <input type="file" id="f_aadharFront" class="form-input" accept="image/*,application/pdf" onchange="previewPhoto(this,'aadharFrontPreview')">
+              <div id="aadharFrontPreview" class="photo-preview"></div>
+            </div>
+            <div class="form-group">
+              <label>Aadhar Back (आधार मागे) - JPG/PNG/PDF</label>
+              <input type="file" id="f_aadharBack" class="form-input" accept="image/*,application/pdf" onchange="previewPhoto(this,'aadharBackPreview')">
+              <div id="aadharBackPreview" class="photo-preview"></div>
+            </div>
+          </div>
+
+          <input type="hidden" id="f_editId">
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="showStudentList()">← Back / मागे</button>
+            <button class="btn-primary" onclick="saveAdmission()">💾 Save / जतन करा</button>
+            <button class="btn-success" id="btnPrintAdm" style="display:none" onclick="printAdmission()">🖨️ Print</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LC GENERATOR ===== -->
+    <div id="module-lc" class="module">
+      <div class="page-header">
+        <h2>📜 LC Generator / शाळा सोडल्याचा दाखला</h2>
+        <div class="header-actions">
+          <button class="btn-secondary" onclick="showLCList()">📋 View All LC</button>
+          <button class="btn-primary" onclick="showLCForm()">➕ New LC</button>
+        </div>
+      </div>
+
+      <div id="lcListView">
+        <div class="search-bar">
+          <input type="text" id="searchLC" placeholder="🔍 Search student for LC..." oninput="filterLCStudents()">
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>LC No</th><th>GR No</th><th>Student Name</th><th>Class</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="lcTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="lcFormView" style="display:none">
+        <div class="form-card">
+          <div class="form-section-title">Select Student / विद्यार्थी निवडा</div>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label>Search & Select Student</label>
+              <input type="text" id="lcStudentSearch" class="form-input" placeholder="Type name to search..." oninput="searchForLC()">
+              <div id="lcStudentDropdown" class="student-dropdown"></div>
+            </div>
+          </div>
+          <div id="lcStudentInfo" style="display:none">
+            <div class="form-section-title">LC Details / दाखला तपशील</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>LC Number (दाखला क्रमांक)</label>
+                <input type="text" id="lc_no" class="form-input" readonly>
+              </div>
+              <div class="form-group">
+                <label>GR Number</label>
+                <input type="text" id="lc_grno" class="form-input" readonly>
+              </div>
+              <div class="form-group">
+                <label>Date of Leaving (शाळा सोडल्याचा दिनांक)</label>
+                <input type="date" id="lc_leavingDate" class="form-input">
+              </div>
+              <div class="form-group">
+                <label>Reason for Leaving (शाळा सोडण्याचे कारण)</label>
+                <select id="lc_reason" class="form-input">
+                  <option>Transfer / बदली</option>
+                  <option>Passed out / उत्तीर्ण</option>
+                  <option>Failed / अनुत्तीर्ण</option>
+                  <option>Left Studies / शिक्षण सोडले</option>
+                  <option>Other / इतर</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Conduct (आचरण)</label>
+                <select id="lc_conduct" class="form-input">
+                  <option>Good / चांगले</option>
+                  <option>Very Good / अतिशय चांगले</option>
+                  <option>Excellent / उत्कृष्ट</option>
+                  <option>Satisfactory / समाधानकारक</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Progress (प्रगती)</label>
+                <select id="lc_progress" class="form-input">
+                  <option>Good / चांगली</option>
+                  <option>Very Good / अतिशय चांगली</option>
+                  <option>Excellent / उत्कृष्ट</option>
+                  <option>Satisfactory / समाधानकारक</option>
+                </select>
+              </div>
+            </div>
+            <input type="hidden" id="lc_studentId">
+            <div class="form-actions">
+              <button class="btn-primary" onclick="saveLCAndPreview()">📜 Generate & Preview LC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LC PRINT PREVIEW -->
+      <div id="lcPreviewDiv" style="display:none">
+        <div class="form-actions no-print" style="margin-bottom:16px;">
+          <button class="btn-secondary" onclick="showLCForm()">← Back</button>
+          <button class="btn-primary no-print" onclick="printLC()">🖨️ Print LC (A4)</button>
+        </div>
+        <div class="lc-preview-wrapper">
+          <div id="lcPrintArea" class="lc-print-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESULT MANAGEMENT ===== -->
+    <div id="module-result" class="module">
+      <div class="page-header">
+        <h2>📈 Result Management / निकाल व्यवस्थापन</h2>
+        <div class="header-actions">
+          <button class="btn-secondary" onclick="showResultList()">📋 All Results</button>
+          <button class="btn-primary" onclick="showResultForm()">➕ Add Result</button>
+        </div>
+      </div>
+
+      <div id="resultListView">
+        <div class="search-bar">
+          <input type="text" id="searchResult" placeholder="🔍 Search by Name / Roll No..." oninput="filterResults()">
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Roll No</th><th>Student</th><th>Class</th><th>Total</th><th>%</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="resultTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="resultFormView" style="display:none">
+        <div class="form-card">
+          <div class="form-section-title">Select Student for Result</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <input type="text" id="resultStudentSearch" class="form-input" placeholder="Search student name..." oninput="searchForResult()">
+              <div id="resultStudentDropdown" class="student-dropdown"></div>
+            </div>
+            <div class="form-group">
+              <label>Roll Number</label>
+              <input type="text" id="res_rollno" class="form-input" placeholder="Roll Number">
+            </div>
+            <div class="form-group">
+              <label>Exam Type (परीक्षा प्रकार)</label>
+              <select id="res_examtype" class="form-input">
+                <option>First Term / प्रथम सत्र</option>
+                <option>Second Term / द्वितीय सत्र</option>
+                <option>Annual / वार्षिक</option>
+                <option>Unit Test / घटक चाचणी</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Academic Year (शैक्षणिक वर्ष)</label>
+              <input type="text" id="res_year" class="form-input" placeholder="e.g. 2024-25">
+            </div>
+          </div>
+
+          <div class="form-section-title">Subject-wise Marks / विषयनिहाय गुण</div>
+          <div id="subjectsContainer">
+            <div class="subject-row">
+              <input type="text" class="form-input sub-name" placeholder="Subject Name">
+              <input type="number" class="form-input sub-max" placeholder="Max Marks" value="100">
+              <input type="number" class="form-input sub-obt" placeholder="Obtained" oninput="calcTotal()">
+              <button class="btn-danger-sm" onclick="removeSubject(this)">✕</button>
+            </div>
+          </div>
+          <button class="btn-secondary" onclick="addSubjectRow()">➕ Add Subject</button>
+
+          <div class="result-summary">
+            <div class="result-box">Total: <strong id="resTotalDisplay">0</strong></div>
+            <div class="result-box">Max: <strong id="resMaxDisplay">0</strong></div>
+            <div class="result-box">%: <strong id="resPercentDisplay">0%</strong></div>
+            <div class="result-box">Grade: <strong id="resGradeDisplay">-</strong></div>
+            <div class="result-box">Status: <strong id="resStatusDisplay">-</strong></div>
+          </div>
+          <input type="hidden" id="res_studentId">
+          <input type="hidden" id="res_editId">
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="showResultList()">← Back</button>
+            <button class="btn-primary" onclick="saveResult()">💾 Save Result</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Marksheet Preview -->
+      <div id="resultPreviewDiv" style="display:none">
+        <div class="form-actions no-print">
+          <button class="btn-secondary" onclick="showResultList()">← Back</button>
+          <button class="btn-primary no-print" onclick="printResult()">🖨️ Print Marksheet</button>
+        </div>
+        <div id="resultPrintArea" class="result-print-area"></div>
+      </div>
+    </div>
+
+    <!-- ===== ID CARD GENERATOR ===== -->
+    <div id="module-idcard" class="module">
+      <div class="page-header">
+        <h2>🪪 ID Card Generator / ओळखपत्र</h2>
+      </div>
+      <div class="form-card" id="idcardFormDiv">
+        <div class="form-section-title">Select Students for ID Card</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <input type="text" id="idcardSearch" class="form-input" placeholder="🔍 Search student..." oninput="filterIDCardStudents()">
+          </div>
+          <div class="form-group">
+            <label>Filter by Class</label>
+            <select id="idcardClassFilter" class="form-input" onchange="filterIDCardStudents()">
+              <option value="">All Classes</option>
+              <option>Nursery</option><option>LKG</option><option>UKG</option>
+              <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+              <option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+              <option>9th</option><option>10th</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th><input type="checkbox" id="selectAllID" onchange="selectAllIDCards(this)"> All</th><th>GR No</th><th>Name</th><th>Class</th><th>Photo</th></tr></thead>
+            <tbody id="idcardTableBody"></tbody>
+          </table>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" onclick="generateIDCards()">🪪 Generate ID Cards</button>
+        </div>
+      </div>
+      <!-- ID Card print area — separate from form so only it prints -->
+      <div id="idcardPreviewDiv" style="display:none">
+        <div class="form-actions no-print" style="margin-bottom:16px;">
+          <button class="btn-secondary" onclick="document.getElementById('idcardPreviewDiv').style.display='none';document.getElementById('idcardFormDiv').style.display='block'">← Back</button>
+          <button class="btn-primary no-print" onclick="printIDCards()">🖨️ Print ID Cards (A4)</button>
+        </div>
+        <div class="idcard-preview-wrapper">
+          <div id="idcardPrintArea" class="idcard-print-page"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BONAFIDE CERTIFICATE ===== -->
+    <div id="module-bonafide" class="module">
+      <div class="page-header">
+        <h2>🎓 Bonafide Certificate / बोनाफाईड प्रमाणपत्र</h2>
+      </div>
+      <div class="form-card" id="bonafideFormDiv">
+        <div class="form-section-title">📌 Select Student / विद्यार्थी निवडा</div>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Search Student (विद्यार्थी शोधा) <span class="req">*</span></label>
+            <input type="text" id="bon_studentSearch" class="form-input" placeholder="Type student name..." oninput="searchForBonafide()">
+            <div id="bonafideStudentDropdown" class="student-dropdown"></div>
+          </div>
+          <div class="form-group">
+            <label>Student Name / विद्यार्थी नाव</label>
+            <input type="text" id="bon_name" class="form-input" readonly>
+          </div>
+          <div class="form-group">
+            <label>Class / इयत्ता</label>
+            <input type="text" id="bon_class" class="form-input" readonly>
+          </div>
+          <div class="form-group">
+            <label>Father Name / वडिलांचे नाव</label>
+            <input type="text" id="bon_father" class="form-input" readonly>
+          </div>
+          <div class="form-group">
+            <label>GR Number</label>
+            <input type="text" id="bon_grno" class="form-input" readonly>
+          </div>
+          <div class="form-group">
+            <label>Date of Birth / जन्मतारीख</label>
+            <input type="text" id="bon_dob" class="form-input" readonly>
+          </div>
+          <div class="form-group">
+            <label>Academic Year / शैक्षणिक वर्ष</label>
+            <input type="text" id="bon_year" class="form-input" placeholder="e.g. 2024-25">
+          </div>
+          <div class="form-group">
+            <label>Date / दिनांक</label>
+            <input type="date" id="bon_date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Purpose / उद्देश</label>
+            <input type="text" id="bon_purpose" class="form-input" placeholder="e.g. Bank, Scholarship, Exam...">
+          </div>
+          <div class="form-group">
+            <label>Language / भाषा</label>
+            <select id="bon_lang" class="form-input">
+              <option value="en">English</option>
+              <option value="mr">Marathi / मराठी</option>
+              <option value="both">Both / दोन्ही</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Additional Note (optional)</label>
+            <textarea id="bon_note" class="form-input" rows="2" placeholder="Any extra line to add..."></textarea>
+          </div>
+        </div>
+        <input type="hidden" id="bon_studentId">
+        <div class="form-actions">
+          <button class="btn-primary" onclick="generateBonafide()">🎓 Generate Bonafide</button>
+        </div>
+      </div>
+      <div id="bonafidePreviewDiv" style="display:none">
+        <div class="form-actions no-print" style="margin-bottom:16px;">
+          <button class="btn-secondary" onclick="document.getElementById('bonafidePreviewDiv').style.display='none';document.getElementById('bonafideFormDiv').style.display='block'">← Back</button>
+          <button class="btn-primary no-print" onclick="printBonafide()">🖨️ Print Certificate</button>
+        </div>
+        <div class="letter-preview-wrapper">
+          <div id="bonafidePrintArea" class="letter-print-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LETTER GENERATOR (School Letterhead) ===== -->
+    <div id="module-letter" class="module">
+      <div class="page-header">
+        <h2>✉️ Letter / Application on School Letterhead</h2>
+        <p>शाळेच्या लेटरहेडवर कोणतेही पत्र / अर्ज तयार करा</p>
+      </div>
+      <div class="form-card" id="letterFormDiv">
+        <div class="form-section-title">✉️ Letter Details / पत्र तपशील</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date / दिनांक</label>
+            <input type="date" id="let_date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Ref. No. / संदर्भ क्रमांक</label>
+            <input type="text" id="let_refno" class="form-input" placeholder="e.g. SMS/2024/001">
+          </div>
+          <div class="form-group full-width">
+            <label>To (प्रति) <span class="req">*</span></label>
+            <textarea id="let_to" class="form-input" rows="3" placeholder="e.g.&#10;The District Education Officer,&#10;Pune District."></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Subject / विषय <span class="req">*</span></label>
+            <input type="text" id="let_subject" class="form-input" placeholder="Subject of the letter">
+          </div>
+          <div class="form-group full-width">
+            <label>Salutation / संबोधन</label>
+            <input type="text" id="let_salutation" class="form-input" value="Respected Sir/Madam,">
+          </div>
+          <div class="form-group full-width">
+            <label>Letter Body / पत्र मजकूर <span class="req">*</span></label>
+            <textarea id="let_message" class="form-input" rows="10" placeholder="Write the full body of the letter here...&#10;येथे पत्राचा संपूर्ण मजकूर लिहा..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Closing / समाप्ती</label>
+            <input type="text" id="let_closing" class="form-input" value="Yours faithfully,">
+          </div>
+          <div class="form-group">
+            <label>Signatory Name / स्वाक्षरीकर्त्याचे नाव</label>
+            <input type="text" id="let_signName" class="form-input" placeholder="Headmaster / Principal Name">
+          </div>
+          <div class="form-group">
+            <label>Designation / पद</label>
+            <input type="text" id="let_designation" class="form-input" placeholder="e.g. Headmaster, School Secretary">
+          </div>
+          <div class="form-group">
+            <label>CC (if any)</label>
+            <input type="text" id="let_cc" class="form-input" placeholder="e.g. The Taluka Education Officer">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" onclick="generateLetter()">✉️ Generate Letter</button>
+          <button class="btn-secondary" onclick="clearLetterForm()">🗑️ Clear</button>
+        </div>
+      </div>
+      <div id="letterPreviewDiv" style="display:none">
+        <div class="form-actions no-print" style="margin-bottom:16px;">
+          <button class="btn-secondary" onclick="document.getElementById('letterPreviewDiv').style.display='none';document.getElementById('letterFormDiv').style.display='block'">← Back</button>
+          <button class="btn-primary no-print" onclick="printLetter()">🖨️ Print Letter</button>
+        </div>
+        <div class="letter-preview-wrapper">
+          <div id="letterPrintArea" class="letter-print-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BACKUP & RESTORE ===== -->
+    <div id="module-backup" class="module">
+      <div class="page-header">
+        <h2>💾 Backup & Restore / बॅकअप आणि पुनर्संचय</h2>
+      </div>
+      <div class="backup-grid">
+        <div class="backup-card">
+          <div class="backup-icon">⬇️</div>
+          <h3>Backup Data / डेटा बॅकअप</h3>
+          <p>Export all data as a JSON file. Keep it safe!</p>
+          <p>सर्व डेटा JSON फाइल म्हणून निर्यात करा.</p>
+          <button class="btn-primary" onclick="doBackup()">💾 Download Backup</button>
+        </div>
+        <div class="backup-card">
+          <div class="backup-icon">⬆️</div>
+          <h3>Restore Data / डेटा पुनर्संचय</h3>
+          <p>Upload a backup JSON file to restore all data.</p>
+          <p>डेटा पुनर्संचयित करण्यासाठी JSON फाइल अपलोड करा.</p>
+          <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="doRestore(this)">
+          <button class="btn-warning" onclick="document.getElementById('restoreFile').click()">📂 Upload Backup File</button>
+        </div>
+      </div>
+      <div id="backupStatus" class="backup-status"></div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div id="module-settings" class="module">
+      <div class="page-header">
+        <h2>⚙️ Settings / सेटिंग्ज</h2>
+      </div>
+      <div class="form-card">
+        <div class="form-section-title">🏫 School Information / शाळेची माहिती</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>School Name (शाळेचे नाव) <span class="req">*</span></label>
+            <input type="text" id="set_schoolName" class="form-input" placeholder="School Name">
+          </div>
+          <div class="form-group">
+            <label>Sanstha Name (संस्थेचे नाव)</label>
+            <input type="text" id="set_sansthaName" class="form-input" placeholder="Sanstha / Trust Name">
+          </div>
+          <div class="form-group">
+            <label>Chairman Name (अध्यक्षाचे नाव)</label>
+            <input type="text" id="set_chairmanName" class="form-input" placeholder="Chairman / President Name">
+          </div>
+          <div class="form-group">
+            <label>Recognition No. (मान्यता क्रमांक)</label>
+            <input type="text" id="set_recogNo" class="form-input" placeholder="School Recognition Number">
+          </div>
+          <div class="form-group full-width">
+            <label>Address (पत्ता)</label>
+            <textarea id="set_address" class="form-input" rows="2" placeholder="School Address"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Phone (फोन)</label>
+            <input type="text" id="set_phone" class="form-input" placeholder="Phone Number">
+          </div>
+          <div class="form-group">
+            <label>Email (ईमेल)</label>
+            <input type="email" id="set_email" class="form-input" placeholder="School Email">
+          </div>
+          <div class="form-group">
+            <label>UDISE Code</label>
+            <input type="text" id="set_udise" class="form-input" placeholder="UDISE Code">
+          </div>
+          <div class="form-group">
+            <label>School Logo (शाळेचा लोगो) - JPG/PNG</label>
+            <input type="file" id="set_logo" class="form-input" accept="image/*" onchange="previewLogo(this)">
+            <div id="logoPreview" class="photo-preview"></div>
+          </div>
+        </div>
+
+        <div class="form-section-title">🔐 Admin Password / पासवर्ड बदला</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>New Password (नवीन पासवर्ड)</label>
+            <input type="password" id="set_newpass" class="form-input" placeholder="New Password">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password (पासवर्ड पुष्टी)</label>
+            <input type="password" id="set_confirmpass" class="form-input" placeholder="Confirm Password">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-primary" onclick="saveSettings()">💾 Save Settings / सेटिंग्ज जतन करा</button>
+        </div>
+        <div id="settingsSaved" style="display:none" class="success-msg">✅ Settings saved successfully!</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
